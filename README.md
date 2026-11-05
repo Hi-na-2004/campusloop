@@ -2,6 +2,22 @@
 
 Random 1-on-1 video chat for verified college students (Omegle-style, but only for people with an allow-listed college email).
 
+## Screenshots
+
+### Landing page
+<img width="1892" height="932" alt="Screenshot 2026-11-05 145349" src="https://github.com/user-attachments/assets/0838fd13-0c76-4f8f-8946-534af4274224" />
+
+### login
+<img width="1530" height="832" alt="Screenshot 2026-11-05 145359" src="https://github.com/user-attachments/assets/01789f3b-f050-4b99-ad44-7f76d6e0bf33" />
+
+### Friends calling
+<img width="1902" height="962" alt="Screenshot 2026-11-05 143740" src="https://github.com/user-attachments/assets/630346a7-d855-4799-8fb6-db6257adf542" />
+<img width="1562" height="403" alt="Screenshot 2026-11-05 144556" src="https://github.com/user-attachments/assets/6994566b-c397-4703-bda9-a5b17cdc6f40" />
+
+### Chats with media and emojis
+<img width="1403" height="876" alt="Screenshot 2026-11-05 145209" src="https://github.com/user-attachments/assets/b33fb458-1123-4314-a023-0ad4328aea96" />
+
+
 ## Features
 
 - Sign-up restricted to allow-listed college email domains, verified with a 6-digit OTP (Redis, 5-minute TTL)
