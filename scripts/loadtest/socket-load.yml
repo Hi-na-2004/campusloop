@@ -1,0 +1,41 @@
+# Artillery + Socket.IO load test.
+#
+# 1) Seed users and write their JWTs:
+#      docker compose exec -T api node scripts/seed-load-users.js 300 > scripts/loadtest/tokens.csv
+# 2) Run (from the repo root):
+#      npx artillery run scripts/loadtest/socket-load.yml
+#    Against another host:  npx artillery run -t http://your-host scripts/loadtest/socket-load.yml
+config:
+  target: "http://localhost"
+  # Each virtual user takes the next token from the CSV (header: token).
+  payload:
+    path: "./tokens.csv"
+    fields: ["token"]
+    order: sequence
+    skipHeader: true
+  socketio:
+    transports: ["websocket"]
+    auth:
+      token: "{{ token }}"
+    query:
+      token: "{{ token }}" # server falls back to the query string if the engine ignores `auth`
+  phases:
+    - { duration: 20, arrivalRate: 2,  name: "Warm-up" }
+    - { duration: 60, arrivalRate: 5,  rampTo: 20, name: "Ramp to 20 users/s" }
+    - { duration: 60, arrivalRate: 20, name: "Hold" }
+scenarios:
+  - name: "connect, find partner, chat, skip"
+    engine: socketio
+    flow:
+      - emit:
+          channel: "find-partner"
+      - think: 3
+      - emit:
+          channel: "chat-message"
+          data: { text: "hello from the load test" }
+      - think: 5
+      - emit:
+          channel: "skip"
+      - think: 5
+      - emit:
+          channel: "leave"
