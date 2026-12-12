@@ -8,6 +8,7 @@ import { logger } from '../utils/logger.js';
 import { invalidateUser } from '../middleware/cache.js';
 import { metKey } from '../sockets/matchmaking.js';
 import { getIO } from '../sockets/index.js';
+import { isDemoEmail } from '../services/demo.js';
 
 export const createReport = asyncHandler(async (req, res) => {
   const { reportedSocketUserId, reason } = req.body;
@@ -32,7 +33,7 @@ export const createReport = asyncHandler(async (req, res) => {
   }
 
   const target = await User.findByIdAndUpdate(reportedSocketUserId, { $inc: { reportCount: 1 } }, { new: true });
-  if (target && target.reportCount >= env.REPORT_BAN_THRESHOLD && !target.isBanned) {
+  if (target && target.reportCount >= env.REPORT_BAN_THRESHOLD && !target.isBanned && !isDemoEmail(target.email)) {
     await User.updateOne({ _id: target._id }, { isBanned: true });
     await invalidateUser(target._id);
     // Kick every live socket of the banned user, on any API instance (via the Redis adapter).

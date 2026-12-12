@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../lib/api.js';
 import AuthShell from '../components/AuthShell.jsx';
 import Button from '../components/Button.jsx';
+import DemoButton from '../components/DemoButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
@@ -48,6 +49,9 @@ export default function Login() {
         </div>
         <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>
+      <div className="mt-4">
+        <DemoButton className="w-full" withHint />
+      </div>
     </AuthShell>
   );
 }

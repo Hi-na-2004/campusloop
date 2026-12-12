@@ -14,7 +14,9 @@ const transporter = env.SMTP_HOST
 
 export async function sendOtpEmail(to, otp) {
   if (!transporter) {
-    if (isProd) throw new AppError(503, 'Email delivery is not configured on the server');
+    if (isProd) {
+      throw new AppError(503, 'Email sign-up is turned off on this server. Use "Try live demo" on the login page.');
+    }
     logger.info(`[DEV] SMTP not configured. OTP for ${to}: ${otp}`);
     return;
   }

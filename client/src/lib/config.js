@@ -1,3 +1,6 @@
+// Shows the one-click demo login (the server must also run with DEMO_MODE=true).
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
 export const API_URL = import.meta.env.VITE_API_URL || '/api';
 // undefined => socket.io-client connects to the page's own origin
 export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || undefined;

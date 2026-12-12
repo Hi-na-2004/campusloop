@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import mongoose from 'mongoose';
-import { env } from '../config/env.js';
 import { Message } from '../models/Message.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -9,6 +8,7 @@ import { conversationKey } from '../services/friends.js';
 import { emitToUsers } from '../services/presence.js';
 import { matchesSignature } from '../middleware/upload.js';
 import { getIO } from '../sockets/index.js';
+import { persistUpload, sendStoredFile } from '../services/fileStore.js';
 
 const toDTO = (m) => ({
   id: String(m._id),
@@ -64,6 +64,7 @@ export const uploadAttachment = asyncHandler(async (req, res) => {
     await fs.promises.unlink(file.path).catch(() => {});
     throw err;
   }
+  await persistUpload(file);
 
   const caption = String(req.body?.text || '').trim().slice(0, 2000);
   const dto = await createAndDeliver({
@@ -129,7 +130,5 @@ export const serveFile = asyncHandler(async (req, res) => {
   });
   // Images render inline; everything else is forced to download.
   if (!mime.startsWith('image/')) res.attachment(originalName);
-  res.sendFile(path.resolve(env.UPLOAD_DIR, name), { dotfiles: 'deny' }, (err) => {
-    if (err && !res.headersSent) res.status(404).json({ status: 'error', message: 'File not found' });
-  });
+  await sendStoredFile(res, name);
 });

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 import Button from '../components/Button.jsx';
+import DemoButton from '../components/DemoButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function HeroVisual() {
@@ -62,6 +63,7 @@ export default function Landing() {
                 <Link to="/login"><Button variant="ghost" className="px-7 py-3.5 text-lg">I have an account</Button></Link>
               )}
             </div>
+            {!user && <DemoButton className="mt-3 px-7 py-3.5 text-lg" withHint />}
           </div>
           <HeroVisual />
         </section>
