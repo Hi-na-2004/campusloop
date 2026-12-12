@@ -1,0 +1,38 @@
+# Render Blueprint: one free web service that serves the React app, the REST API and Socket.IO
+# from the same origin. MongoDB (Atlas) and Redis (Upstash) are external free services.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo, then paste MONGO_URI and REDIS_URL.
+services:
+  - type: web
+    name: campusloop
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev
+    startCommand: cd server && node src/index.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGO_URI          # MongoDB Atlas connection string (mongodb+srv://...)
+        sync: false
+      - key: REDIS_URL          # Upstash Redis URL (rediss://default:...@...upstash.io:6379)
+        sync: false
+      - key: CLIENT_DIST        # serve the built React app from the API
+        value: ../client/dist
+      - key: FILE_STORAGE       # Render's free disk is wiped on restart, so keep attachments in MongoDB
+        value: gridfs
+      - key: DEMO_MODE          # one-click demo accounts for visitors without a college email
+        value: "true"
+      - key: VITE_DEMO_MODE     # read by Vite at build time to show the "Try live demo" button
+        value: "true"
+      - key: VITE_API_URL
+        value: /api
+      - key: ALLOWED_COLLEGE_DOMAINS
+        value: ac.in,edu,edu.in

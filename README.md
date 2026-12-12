@@ -2,6 +2,17 @@
 
 Random 1-on-1 video chat for verified college students (Omegle-style, but only for people with an allow-listed college email).
 
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?style=flat-square&logo=node.js&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-WebRTC-010101?style=flat-square&logo=socket.io)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+**Live demo:** LIVE_URL_PLACEHOLDER
+
+No college email? Click **Try live demo** on the landing or login page. Each click signs you in as a different demo account, so open a second tab (or an incognito window), click it again, and you can random-match, call and message yourself. The free server sleeps when idle, so the first visit can take about a minute to wake up.
+
 ## Screenshots
 
 ### Landing page
@@ -222,6 +233,25 @@ VITE_TURN_CREDENTIAL=CHANGE_ME
 ```
 
 and rebuild the client (`docker compose up --build client`). Add `turns:` on 5349 with a certificate for networks that block UDP.
+
+## Deploy for free (Render + MongoDB Atlas + Upstash)
+
+The live demo runs as **one** Render web service: Express serves the built React app, the REST API and Socket.IO from the same origin, so the auth cookie stays first-party and no CORS setup is needed.
+
+1. **MongoDB Atlas:** create a free M0 cluster, add a database user, allow access from `0.0.0.0/0` (Render's free plan has no fixed IP) and copy the `mongodb+srv://...` connection string.
+2. **Upstash:** create a free Redis database and copy its `rediss://...` URL (TLS).
+3. **Render:** New -> Blueprint -> select this repo. [`render.yaml`](render.yaml) creates the service; paste `MONGO_URI` and `REDIS_URL` when asked.
+
+What the blueprint sets:
+
+| Variable | Value | Why |
+|---|---|---|
+| `CLIENT_DIST` | `../client/dist` | Express serves the built SPA |
+| `FILE_STORAGE` | `gridfs` | Render's free disk is wiped on restart, so attachments go to MongoDB GridFS |
+| `DEMO_MODE`, `VITE_DEMO_MODE` | `true` | One-click demo accounts (they are friends with each other, reset on each login and never auto-banned) |
+| `JWT_SECRET` | generated | Random secret created by Render |
+
+Email sign-up needs SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`). Without it, production sign-up returns a message pointing to the demo. Free-plan limits: the service sleeps after 15 minutes without traffic, and it runs a single instance (the multi-instance setup is shown with Docker Compose below).
 
 ## Deployment notes
 

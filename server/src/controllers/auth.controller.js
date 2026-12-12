@@ -10,6 +10,7 @@ import { generateOtp, hashOtp, safeEqualHex } from '../utils/generateOtp.js';
 import { isAllowedCollegeEmail } from '../utils/collegeDomains.js';
 import { signToken, extractToken, toSessionUser } from '../middleware/auth.js';
 import { invalidateUser } from '../middleware/cache.js';
+import { nextDemoUser } from '../services/demo.js';
 
 const OTP_TTL_SECONDS = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -112,6 +113,15 @@ export const login = asyncHandler(async (req, res) => {
   }
   if (user.isBanned) throw new AppError(403, 'This account has been banned', { code: 'BANNED' });
 
+  const token = signToken(user._id);
+  setAuthCookie(res, token);
+  res.json({ token, user: toSessionUser(user) });
+});
+
+/** One-click login as a demo account (only when DEMO_MODE=true). */
+export const demoLogin = asyncHandler(async (req, res) => {
+  const user = await nextDemoUser();
+  if (!user) throw new AppError(404, 'Demo mode is not enabled on this server');
   const token = signToken(user._id);
   setAuthCookie(res, token);
   res.json({ token, user: toSessionUser(user) });

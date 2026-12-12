@@ -15,7 +15,11 @@ export const env = {
   REDIS_URL: process.env.REDIS_URL || 'redis://localhost:6379',
   JWT_SECRET: process.env.JWT_SECRET || '',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
-  CLIENT_URLS: list(process.env.CLIENT_URL || 'http://localhost:5173'),
+  // Render sets RENDER_EXTERNAL_URL (https://<service>.onrender.com), so the deployed origin is
+  // always allowed and the auth cookie gets the Secure flag without extra setup.
+  CLIENT_URLS: [
+    ...new Set([...list(process.env.CLIENT_URL || 'http://localhost:5173'), ...list(process.env.RENDER_EXTERNAL_URL)]),
+  ],
   ALLOWED_COLLEGE_DOMAINS: process.env.ALLOWED_COLLEGE_DOMAINS || '',
   SMTP_HOST: process.env.SMTP_HOST || '',
   SMTP_PORT: num(process.env.SMTP_PORT, 587),
@@ -24,6 +28,13 @@ export const env = {
   EMAIL_FROM: process.env.EMAIL_FROM || 'CampusLoop <no-reply@campusloop.local>',
   REPORT_BAN_THRESHOLD: 3,
   UPLOAD_DIR: path.resolve(process.env.UPLOAD_DIR || 'uploads'),
+  // 'disk' (default, a shared Docker volume) or 'gridfs' (MongoDB). Use gridfs on hosts whose
+  // disk is wiped on restart, such as Render's free plan.
+  FILE_STORAGE: process.env.FILE_STORAGE === 'gridfs' ? 'gridfs' : 'disk',
+  // Built React app to serve from the API (one service, same origin). Empty = API only.
+  CLIENT_DIST: process.env.CLIENT_DIST ? path.resolve(process.env.CLIENT_DIST) : '',
+  // One-click demo accounts for people without a college email (see services/demo.js).
+  DEMO_MODE: process.env.DEMO_MODE === 'true',
   MAX_UPLOAD_MB: 10,
 };
 

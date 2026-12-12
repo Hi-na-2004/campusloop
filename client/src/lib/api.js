@@ -9,7 +9,7 @@ export const setUnauthorizedHandler = (fn) => {
 };
 
 // Auth endpoints return 401/403 for normal reasons (wrong password, unverified email).
-const AUTH_CALL = /\/auth\/(login|signup|verify-otp|resend-otp|me)$/;
+const AUTH_CALL = /\/auth\/(login|demo|signup|verify-otp|resend-otp|me)$/;
 
 api.interceptors.response.use(
   (res) => res,

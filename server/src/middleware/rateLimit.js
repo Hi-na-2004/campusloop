@@ -66,6 +66,16 @@ export const otpLimiter = lazy(() =>
   })
 );
 
+export const demoLimiter = lazy(() =>
+  build({
+    prefix: 'demo',
+    windowMs: 10 * 60 * 1000,
+    limit: 20,
+    message: 'Too many demo logins. Try again in a few minutes.',
+    keyGenerator: (req) => req.ip,
+  })
+);
+
 export const apiLimiter = lazy(() =>
   build({
     prefix: 'api',
